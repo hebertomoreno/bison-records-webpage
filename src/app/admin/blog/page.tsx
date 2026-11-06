@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+const CATEGORY_LABELS: Record<string, string> = {
+  "movies-tv": "Movies and TV",
+  games: "Games",
+  books: "Books",
+  other: "Other stuff",
+};
+
 interface Post {
   slug: string;
   title: string;
@@ -11,6 +18,8 @@ interface Post {
   author: string;
   hidden: boolean;
   language: string;
+  sections: string[];
+  category: string;
 }
 
 export default function AdminBlogList() {
@@ -20,7 +29,6 @@ export default function AdminBlogList() {
   async function load() {
     const res = await fetch("/api/admin/blog");
     const data = await res.json();
-    console.log("Blog posts:", data);
     setPosts(data);
   }
 
@@ -62,6 +70,8 @@ export default function AdminBlogList() {
                   {p.date}
                   {p.author ? ` · ${p.author}` : ""}
                   {p.language ? ` · ${p.language}` : ""}
+                  {` · ${p.sections.map((x) => (x === "mediaclub" ? "Media Club" : "Blog")).join(" + ")}`}
+                  {p.sections.includes("mediaclub") && ` · ${CATEGORY_LABELS[p.category] ?? "Other stuff"}`}
                 </div>
               </div>
               <div className="adm-list-item__actions">

@@ -1,9 +1,20 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
 import { db } from "../db";
 import { blogPosts } from "../db/schema";
+
+export type Section = "blog" | "mediaclub";
+export const SECTIONS: Section[] = ["blog", "mediaclub"];
+
+// Media Club sub-categories (one per article). Null/unknown is treated as "other".
+export type Category = "movies-tv" | "games" | "books" | "other";
+export const CATEGORIES: Category[] = ["movies-tv", "games", "books", "other"];
+
+export function isCategory(value: unknown): value is Category {
+  return typeof value === "string" && (CATEGORIES as string[]).includes(value);
+}
 
 export interface PostMeta {
   slug: string;
@@ -12,6 +23,7 @@ export interface PostMeta {
   author: string;
   excerpt: string;
   image?: string;
+  category: Category;
   hidden?: boolean;
 }
 
@@ -19,25 +31,61 @@ export interface Post extends PostMeta {
   content: string;
 }
 
-export async function getAllPosts(): Promise<PostMeta[]> {
+// Newest first. Pass `category` to filter a Media Club sub-category. The first
+// item is the "featured" article (for now: simply the most recent one).
+export async function getAllPosts(
+  section: Section = "blog",
+  locale: string = "en",
+  category?: Category,
+): Promise<PostMeta[]> {
   const rows = await db
     .select()
     .from(blogPosts)
-    .where(and(eq(blogPosts.locale, "en"), eq(blogPosts.hidden, false)))
-    .orderBy(desc(blogPosts.date));
+    .where(
+      and(
+        eq(blogPosts.locale, "en"),
+        eq(blogPosts.hidden, false),
+        sql`${section} = ANY(${blogPosts.sections})`,
+        category === "other"
+          ? sql`(${blogPosts.category} IS NULL OR ${blogPosts.category} = 'other')`
+          : category
+            ? eq(blogPosts.category, category)
+            : undefined,
+      ),
+    )
+    .orderBy(desc(blogPosts.date), desc(blogPosts.createdAt));
 
-  return rows.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    date: p.date,
-    author: p.author,
-    excerpt: p.excerpt ?? "",
-    image: p.imageUrl ?? undefined,
-    hidden: p.hidden,
-  }));
+  // Overlay translated title/excerpt/image where a translation exists.
+  const translations = new Map<string, typeof blogPosts.$inferSelect>();
+  if (locale !== "en") {
+    const tr = await db.select().from(blogPosts).where(and(eq(blogPosts.locale, locale), eq(blogPosts.hidden, false)));
+    for (const t of tr) translations.set(t.slug, t);
+  }
+
+  return rows.map((p) => {
+    const t = translations.get(p.slug);
+    return {
+      slug: p.slug,
+      title: t?.title ?? p.title,
+      date: p.date,
+      author: p.author,
+      excerpt: t ? (t.excerpt ?? "") : (p.excerpt ?? ""),
+      image: t?.imageUrl ?? p.imageUrl ?? undefined,
+      category: isCategory(p.category) ? p.category : "other",
+      hidden: p.hidden,
+    };
+  });
 }
 
-export async function getPost(slug: string, locale?: string): Promise<Post> {
+// Returns null if the post does not exist or is not published in `section`.
+export async function getPost(slug: string, locale?: string, section: Section = "blog"): Promise<Post | null> {
+  // The English row is canonical: it decides whether the post is published in `section`.
+  const [en] = await db
+    .select()
+    .from(blogPosts)
+    .where(and(eq(blogPosts.slug, slug), eq(blogPosts.locale, "en")));
+  if (!en || !en.sections.includes(section)) return null;
+
   let row: typeof blogPosts.$inferSelect | undefined;
 
   if (locale && locale !== "en") {
@@ -47,14 +95,7 @@ export async function getPost(slug: string, locale?: string): Promise<Post> {
       .where(and(eq(blogPosts.slug, slug), eq(blogPosts.locale, locale)));
   }
 
-  if (!row) {
-    [row] = await db
-      .select()
-      .from(blogPosts)
-      .where(and(eq(blogPosts.slug, slug), eq(blogPosts.locale, "en")));
-  }
-
-  if (!row) throw new Error(`Blog post not found: ${slug}`);
+  if (!row) row = en;
 
   const processed = await remark().use(remarkGfm).use(remarkHtml, { sanitize: false }).process(row.content);
 
@@ -64,6 +105,8 @@ export async function getPost(slug: string, locale?: string): Promise<Post> {
     date: row.date,
     author: row.author,
     excerpt: row.excerpt ?? "",
+    image: row.imageUrl ?? undefined,
+    category: isCategory(en.category) ? en.category : "other",
     content: processed.toString(),
   };
 }

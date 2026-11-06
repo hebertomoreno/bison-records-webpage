@@ -9,6 +9,15 @@ function devOnly() {
   }
 }
 
+function normalizeCategory(input: unknown): string | null {
+  return input === "movies-tv" || input === "games" || input === "books" || input === "other" ? input : null;
+}
+
+function normalizeSections(input: unknown): string[] {
+  const valid = Array.isArray(input) ? input.filter((s) => s === "blog" || s === "mediaclub") : [];
+  return valid.length ? [...new Set(valid)] : ["blog"];
+}
+
 // Composite slug from the admin UI: "slug" for locale "en", "slug.xx" otherwise.
 function parseCompositeSlug(composite: string): { slug: string; locale: string } {
   const match = composite.match(/^(.*)\.([a-z]{2})$/);
@@ -36,6 +45,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     excerpt: row.excerpt ?? "",
     hidden: row.hidden,
     language: row.language ?? "en",
+    sections: row.sections,
+    category: row.category ?? "",
     body: row.content,
   });
 }
@@ -45,7 +56,21 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
   if (err) return err;
   const { slug: composite } = await params;
   const { slug, locale } = parseCompositeSlug(composite);
-  const { title, date, author, excerpt, body, hidden, language } = await req.json();
+  const { title, date, author, excerpt, body, hidden, language, sections: sectionsInput, category: categoryInput } = await req.json();
+
+  // A translation is published wherever its English original is.
+  let sections = normalizeSections(sectionsInput);
+  let category = normalizeCategory(categoryInput);
+  if (locale !== "en") {
+    const [en] = await db
+      .select({ sections: blogPosts.sections, category: blogPosts.category })
+      .from(blogPosts)
+      .where(and(eq(blogPosts.slug, slug), eq(blogPosts.locale, "en")));
+    if (en) {
+      sections = en.sections;
+      category = en.category;
+    }
+  }
 
   await db
     .insert(blogPosts)
@@ -58,6 +83,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
       excerpt: excerpt ?? null,
       hidden: hidden === true,
       language: language ?? null,
+      sections,
+      category,
       content: body ?? "",
     })
     .onConflictDoUpdate({
@@ -69,6 +96,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
         excerpt: excerpt ?? null,
         hidden: hidden === true,
         language: language ?? null,
+        sections,
+        category,
         content: body ?? "",
         updatedAt: new Date(),
       },

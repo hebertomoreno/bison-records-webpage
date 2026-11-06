@@ -9,6 +9,7 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const artists = pgTable("artists", {
   id: serial("id").primaryKey(),
@@ -94,6 +95,10 @@ export const blogPosts = pgTable(
     excerpt: text("excerpt"),
     imageUrl: text("image_url"),
     language: text("language"),
+    // Where the entry is published: "blog", "mediaclub", or both.
+    sections: text("sections").array().notNull().default(sql`ARRAY['blog']::text[]`),
+    // Media Club sub-category: "movies-tv" | "games" | "books" | "other". Null for blog-only posts.
+    category: text("category"),
     content: text("content").notNull(),
     hidden: boolean("hidden").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

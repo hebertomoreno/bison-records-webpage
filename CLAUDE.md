@@ -25,6 +25,16 @@ store's dashboard, or `vercel blob signed-token`... except that command also req
 the dashboard is the reliable path). `src/lib/blob.ts` passes this token explicitly so it isn't
 shadowed by the OIDC-first resolution.
 
+## Local dev URLs (portless)
+
+`npm run dev` runs through [portless](https://github.com/vercel-labs/portless) (name and fixed
+port 3100 in `portless.json`): the site is at https://bisonrecords.localhost (media club at
+`/bisonmediaclub`). `npm run dev:plain` skips portless (http://localhost:3000).
+
+To preview the Nikolas Murdock site, register a one-time alias to the same port:
+`portless alias nikolasmurdock 3100` → https://nikolasmurdock.localhost. `src/middleware.ts`
+treats that host like nikolasmurdock.com (it reads `x-forwarded-host`, which the proxy sets).
+
 ## Video uploads
 
 Run ffmpeg locally to create optimized versions before uploading a new video — the hero and

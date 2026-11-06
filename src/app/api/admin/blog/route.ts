@@ -9,6 +9,15 @@ function devOnly() {
   }
 }
 
+function normalizeCategory(input: unknown): string | null {
+  return input === "movies-tv" || input === "games" || input === "books" || input === "other" ? input : null;
+}
+
+function normalizeSections(input: unknown): string[] {
+  const valid = Array.isArray(input) ? input.filter((s) => s === "blog" || s === "mediaclub") : [];
+  return valid.length ? [...new Set(valid)] : ["blog"];
+}
+
 // Composite slug shown to the admin UI: "slug" for locale "en", "slug.xx" otherwise.
 function compositeSlug(slug: string, locale: string) {
   return locale === "en" ? slug : `${slug}.${locale}`;
@@ -25,6 +34,8 @@ export async function GET() {
     author: p.author,
     hidden: p.hidden,
     language: p.language ?? "",
+    sections: p.sections,
+    category: p.category ?? "",
   }));
   return Response.json(posts);
 }
@@ -32,7 +43,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const err = devOnly();
   if (err) return err;
-  const { title, date, author, excerpt, body, hidden, language } = await req.json();
+  const { title, date, author, excerpt, body, hidden, language, sections, category } = await req.json();
   const slug = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -47,6 +58,8 @@ export async function POST(req: NextRequest) {
     excerpt: excerpt ?? null,
     hidden: hidden === true,
     language: language ?? null,
+    sections: normalizeSections(sections),
+    category: normalizeCategory(category),
     content: body ?? "",
   });
 

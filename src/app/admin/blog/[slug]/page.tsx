@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
-const EMPTY = { title: "", date: new Date().toISOString().slice(0, 10), author: "", excerpt: "", body: "", language: "en" };
+const EMPTY = { title: "", date: new Date().toISOString().slice(0, 10), author: "", excerpt: "", body: "", language: "en", sections: ["blog"] as string[], category: "" };
 
 export default function BlogEditor() {
   const { slug } = useParams<{ slug: string }>();
@@ -17,7 +17,7 @@ export default function BlogEditor() {
   useEffect(() => {
     if (isNew) return;
     fetch(`/api/admin/blog/${slug}`).then((r) => r.json()).then((d) => {
-      setForm({ title: d.title, date: d.date, author: d.author, excerpt: d.excerpt, body: d.body, language: d.language ?? "en" });
+      setForm({ title: d.title, date: d.date, author: d.author, excerpt: d.excerpt, body: d.body, language: d.language ?? "en", sections: d.sections ?? ["blog"], category: d.category ?? "" });
     });
   }, [slug]);
 
@@ -25,7 +25,18 @@ export default function BlogEditor() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function toggleSection(name: string) {
+    setForm((f) => ({
+      ...f,
+      sections: f.sections.includes(name) ? f.sections.filter((x) => x !== name) : [...f.sections, name],
+    }));
+  }
+
   async function save() {
+    if (form.sections.length === 0) {
+      setStatus("Pick at least one section");
+      return;
+    }
     setStatus("Saving…");
     if (isNew) {
       const res = await fetch("/api/admin/blog", {
@@ -83,6 +94,33 @@ export default function BlogEditor() {
             <input value={form.excerpt} onChange={(e) => set("excerpt", e.target.value)} placeholder="Short summary shown in the list" />
           </div>
         </div>
+
+        <div className="adm-field">
+          <label>Publish to</label>
+          <div style={{ display: "flex", gap: "1.5rem" }}>
+            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <input type="checkbox" checked={form.sections.includes("blog")} onChange={() => toggleSection("blog")} />
+              Bison Blog
+            </label>
+            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <input type="checkbox" checked={form.sections.includes("mediaclub")} onChange={() => toggleSection("mediaclub")} />
+              Bison Media Club
+            </label>
+          </div>
+        </div>
+
+        {form.sections.includes("mediaclub") && (
+          <div className="adm-field">
+            <label>Media Club category</label>
+            <select value={form.category} onChange={(e) => set("category", e.target.value)}>
+              <option value="">Other stuff (default)</option>
+              <option value="movies-tv">Movies and TV</option>
+              <option value="games">Games</option>
+              <option value="books">Books</option>
+              <option value="other">Other stuff</option>
+            </select>
+          </div>
+        )}
 
         <div className="adm-field">
           <label>Body (Markdown)</label>
