@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import FileDropzone from "../../_components/FileDropzone";
 
-const EMPTY = { title: "", date: new Date().toISOString().slice(0, 10), author: "", excerpt: "", body: "", language: "en", sections: ["blog"] as string[], category: "" };
+const EMPTY = { title: "", date: new Date().toISOString().slice(0, 10), author: "", excerpt: "", image: "", body: "", language: "en", sections: ["blog"] as string[], category: "", published: false, hidden: false };
 
 export default function BlogEditor() {
   const { slug } = useParams<{ slug: string }>();
   const isNew = slug === "new";
+  // Translations ("slug.es") follow their English original's published/hidden state and image.
+  const isTranslation = slug.includes(".");
   const router = useRouter();
 
   const [form, setForm] = useState(EMPTY);
@@ -17,7 +20,7 @@ export default function BlogEditor() {
   useEffect(() => {
     if (isNew) return;
     fetch(`/api/admin/blog/${slug}`).then((r) => r.json()).then((d) => {
-      setForm({ title: d.title, date: d.date, author: d.author, excerpt: d.excerpt, body: d.body, language: d.language ?? "en", sections: d.sections ?? ["blog"], category: d.category ?? "" });
+      setForm({ title: d.title, date: d.date, author: d.author, excerpt: d.excerpt, image: d.image ?? "", body: d.body, language: d.language ?? "en", sections: d.sections ?? ["blog"], category: d.category ?? "", published: d.published ?? true, hidden: d.hidden ?? false });
     });
   }, [slug]);
 
@@ -32,37 +35,55 @@ export default function BlogEditor() {
     }));
   }
 
-  async function save() {
+  // Save keeps the current state; Publish / Unpublish save and change it.
+  async function save(published = form.published) {
     if (form.sections.length === 0) {
       setStatus("Pick at least one section");
       return;
     }
+    if (published && !form.excerpt.trim()) {
+      setStatus("Add an excerpt before publishing");
+      return;
+    }
+    const publishing = published && !form.published;
+    const unpublishing = !published && form.published;
+    if (publishing && !isTranslation && form.sections.includes("mediaclub") && !form.image &&
+        !confirm("Are you sure you want to publish this with no image? We'll default to the BMC logo.")) {
+      return;
+    }
+    if (unpublishing && !confirm("Unpublish this post? Its link will stop working until you publish it again.")) {
+      return;
+    }
+    const next = { ...form, published };
     setStatus("Saving…");
     if (isNew) {
       const res = await fetch("/api/admin/blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(next),
       });
       const { slug: newSlug } = await res.json();
-      setStatus("Saved!");
       router.replace(`/admin/blog/${newSlug}`);
     } else {
       await fetch(`/api/admin/blog/${slug}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(next),
       });
-      setStatus("Saved!");
     }
+    setForm(next);
+    setStatus(publishing ? "Published!" : unpublishing ? "Unpublished" : "Saved!");
     setTimeout(() => setStatus(""), 2000);
   }
+
+  const stateLabel = !form.published ? "Draft" : form.hidden ? "Published · hidden from lists" : "Published";
 
   return (
     <div>
       <Link href="/admin/blog" className="adm-back">← All posts</Link>
       <div className="adm-page-header">
         <h1 className="adm-page-title">{isNew ? "New post" : "Edit post"}</h1>
+        {!isTranslation && <span className="adm-form-status">{stateLabel}</span>}
       </div>
 
       <div className="adm-form">
@@ -90,9 +111,16 @@ export default function BlogEditor() {
             <input value={form.author} onChange={(e) => set("author", e.target.value)} placeholder="Author name" />
           </div>
           <div className="adm-field">
-            <label>Excerpt</label>
-            <input value={form.excerpt} onChange={(e) => set("excerpt", e.target.value)} placeholder="Short summary shown in the list" />
+            <label>Excerpt (required to publish)</label>
+            <input required value={form.excerpt} onChange={(e) => set("excerpt", e.target.value)} placeholder="Short summary shown in the list" />
+            <div className="adm-dropzone__hint">Also the description on social share cards, keep it to a sentence or two.</div>
           </div>
+        </div>
+
+        <div className="adm-field">
+          <label>Cover image</label>
+          <input value={form.image} onChange={(e) => set("image", e.target.value)} placeholder="Image URL (or upload below)" />
+          <FileDropzone dest="images/blog" accept="image/*" hint="Shown on social share cards. 1200×630 works best." onUploaded={(path) => set("image", path)} />
         </div>
 
         <div className="adm-field">
@@ -132,10 +160,30 @@ export default function BlogEditor() {
           />
         </div>
 
+        {!isTranslation && form.published && (
+          <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <input type="checkbox" checked={form.hidden} onChange={(e) => setForm((f) => ({ ...f, hidden: e.target.checked }))} />
+            Hide from lists (the link still works)
+          </label>
+        )}
+
         <div className="adm-form-actions">
-          <button className="adm-btn adm-btn--primary" onClick={save}>Save</button>
+          {isTranslation ? (
+            <button className="adm-btn adm-btn--primary" onClick={() => save()}>Save</button>
+          ) : form.published ? (
+            <>
+              <button className="adm-btn adm-btn--primary" onClick={() => save()}>Save</button>
+              <button className="adm-btn adm-btn--danger" onClick={() => save(false)}>Unpublish</button>
+            </>
+          ) : (
+            <>
+              <button className="adm-btn adm-btn--ghost" onClick={() => save()}>Save draft</button>
+              <button className="adm-btn adm-btn--primary" onClick={() => save(true)}>Publish</button>
+            </>
+          )}
           {status && <span className="adm-form-status">{status}</span>}
         </div>
+        {isTranslation && <p className="adm-dropzone__hint">Publishing and visibility follow the English version.</p>}
       </div>
     </div>
   );

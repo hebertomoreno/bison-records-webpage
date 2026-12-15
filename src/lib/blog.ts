@@ -44,6 +44,7 @@ export async function getAllPosts(
     .where(
       and(
         eq(blogPosts.locale, "en"),
+        eq(blogPosts.published, true),
         eq(blogPosts.hidden, false),
         sql`${section} = ANY(${blogPosts.sections})`,
         category === "other"
@@ -79,12 +80,12 @@ export async function getAllPosts(
 
 // Returns null if the post does not exist or is not published in `section`.
 export async function getPost(slug: string, locale?: string, section: Section = "blog"): Promise<Post | null> {
-  // The English row is canonical: it decides whether the post is published in `section`.
+  // The English row is canonical: it decides whether the post is published, and in which `section`.
   const [en] = await db
     .select()
     .from(blogPosts)
     .where(and(eq(blogPosts.slug, slug), eq(blogPosts.locale, "en")));
-  if (!en || !en.sections.includes(section)) return null;
+  if (!en || !en.published || !en.sections.includes(section)) return null;
 
   let row: typeof blogPosts.$inferSelect | undefined;
 

@@ -100,6 +100,8 @@ export const blogPosts = pgTable(
     // Media Club sub-category: "movies-tv" | "games" | "books" | "other". Null for blog-only posts.
     category: text("category"),
     content: text("content").notNull(),
+    // Draft = not published: the link 404s. Hidden = published but left out of lists.
+    published: boolean("published").notNull().default(true),
     hidden: boolean("hidden").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

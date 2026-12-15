@@ -9,6 +9,7 @@ import "../../styles/blog.css";
 import "../../styles/mediaclub.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.bisonrecords.co"),
   title: "Bison Media Club",
   description: "Reviews and notes on movies and more from the people behind Bison Records.",
 };

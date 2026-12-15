@@ -16,6 +16,7 @@ interface Post {
   title: string;
   date: string;
   author: string;
+  published: boolean;
   hidden: boolean;
   language: string;
   sections: string[];
@@ -67,6 +68,7 @@ export default function AdminBlogList() {
                   {p.title}
                 </Link>
                 <div className="adm-list-item__meta">
+                  {!p.published && <strong>Draft · </strong>}
                   {p.date}
                   {p.author ? ` · ${p.author}` : ""}
                   {p.language ? ` · ${p.language}` : ""}
@@ -75,12 +77,12 @@ export default function AdminBlogList() {
                 </div>
               </div>
               <div className="adm-list-item__actions">
-                <button
+                {p.published && <button
                   className={`adm-btn ${p.hidden ? "adm-btn--danger" : "adm-btn--ghost"}`}
                   onClick={() => toggleHidden(p.slug)}
                 >
                   {p.hidden ? "Hidden" : "Visible"}
-                </button>
+                </button>}
                 <Link href={`/admin/blog/${p.slug}`} className="adm-btn adm-btn--ghost">
                   Edit
                 </Link>

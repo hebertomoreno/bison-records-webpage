@@ -32,6 +32,7 @@ export async function GET() {
     title: p.title,
     date: p.date,
     author: p.author,
+    published: p.published,
     hidden: p.hidden,
     language: p.language ?? "",
     sections: p.sections,
@@ -43,7 +44,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const err = devOnly();
   if (err) return err;
-  const { title, date, author, excerpt, body, hidden, language, sections, category } = await req.json();
+  const { title, date, author, excerpt, image, body, published, hidden, language, sections, category } = await req.json();
   const slug = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -56,6 +57,8 @@ export async function POST(req: NextRequest) {
     date,
     author: author ?? "",
     excerpt: excerpt ?? null,
+    imageUrl: image || null,
+    published: published === true, // new posts start as drafts
     hidden: hidden === true,
     language: language ?? null,
     sections: normalizeSections(sections),

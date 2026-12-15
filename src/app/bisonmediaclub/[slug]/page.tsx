@@ -11,7 +11,24 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug, await getLocale(), "mediaclub");
-  return post ? { title: `${post.title} — Bison Media Club`, description: post.excerpt } : {};
+  if (!post) return {};
+  const description = post.excerpt ?? undefined;
+  const images = [post.image ?? "/bmc-og.png"];
+  return {
+    title: `${post.title} — Bison Media Club`,
+    description,
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description,
+      url: `/bisonmediaclub/${slug}`,
+      siteName: "Bison Media Club",
+      publishedTime: post.date,
+      authors: post.author ? [post.author] : undefined,
+      images,
+    },
+    twitter: { card: "summary_large_image", title: post.title, description, images },
+  };
 }
 
 export default async function MediaClubPostPage({ params }: { params: Promise<{ slug: string }> }) {

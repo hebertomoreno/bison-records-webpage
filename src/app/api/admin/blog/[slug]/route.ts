@@ -43,6 +43,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     date: row.date,
     author: row.author,
     excerpt: row.excerpt ?? "",
+    image: row.imageUrl ?? "",
+    published: row.published,
     hidden: row.hidden,
     language: row.language ?? "en",
     sections: row.sections,
@@ -56,7 +58,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
   if (err) return err;
   const { slug: composite } = await params;
   const { slug, locale } = parseCompositeSlug(composite);
-  const { title, date, author, excerpt, body, hidden, language, sections: sectionsInput, category: categoryInput } = await req.json();
+  const { title, date, author, excerpt, image, body, published, hidden, language, sections: sectionsInput, category: categoryInput } = await req.json();
 
   // A translation is published wherever its English original is.
   let sections = normalizeSections(sectionsInput);
@@ -81,6 +83,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
       date,
       author: author ?? "",
       excerpt: excerpt ?? null,
+      imageUrl: image || null,
+      published: published !== false,
       hidden: hidden === true,
       language: language ?? null,
       sections,
@@ -94,6 +98,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
         date,
         author: author ?? "",
         excerpt: excerpt ?? null,
+        imageUrl: image || null,
+        published: published !== false,
         hidden: hidden === true,
         language: language ?? null,
         sections,
