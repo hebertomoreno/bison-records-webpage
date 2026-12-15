@@ -9,7 +9,10 @@ export default function LanguageSwitcher({ locale = "en" }: { locale?: "en" | "e
   function handleSwitch(locale: "en" | "es") {
     if (locale === current) return;
     document.cookie = `locale=${locale}; path=/; max-age=31536000`;
-    window.location.reload();
+    // Drop ?lang= from a shared link, or it would switch the language right back.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("lang");
+    window.location.assign(url);
   }
 
   return (

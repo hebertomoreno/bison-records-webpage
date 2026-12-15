@@ -10,8 +10,10 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(slug, await getLocale(), "mediaclub");
+  const locale = await getLocale();
+  const post = await getPost(slug, locale, "mediaclub");
   if (!post) return {};
+  const path = `/bisonmediaclub/${slug}`;
   const description = post.excerpt ?? undefined;
   const images = [post.image ?? "/bmc-og.png"];
   return {
@@ -21,13 +23,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: "article",
       title: post.title,
       description,
-      url: `/bisonmediaclub/${slug}`,
+      // Platforms re-fetch og:url for the card, so it must carry the language.
+      url: `${path}?lang=${locale}`,
+      locale: locale === "es" ? "es_MX" : "en_US",
       siteName: "Bison Media Club",
       publishedTime: post.date,
       authors: post.author ? [post.author] : undefined,
       images,
     },
     twitter: { card: "summary_large_image", title: post.title, description, images },
+    alternates: { languages: { en: `${path}?lang=en`, es: `${path}?lang=es` } },
   };
 }
 
