@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost } from "../../../lib/blog";
 import { getLocale } from "../../../lib/locale";
-import { mc } from "../../../lib/mediaclub-translations";
+import { formatDate, mc } from "../../../lib/mediaclub-translations";
 import "../../../styles/blog.css";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +41,9 @@ export default async function MediaClubPostPage({ params }: { params: Promise<{ 
   return (
     <div className="blog-post">
       <Link href="/bisonmediaclub/articles" className="blog-post__back">{tr.backToAll}</Link>
+      {post.image && <img src={post.image} alt="" className="blog-post__cover" />}
       <div className="blog-post__meta">
-        <span>{new Date(post.date).toLocaleDateString(locale === "es" ? "es-MX" : "en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
+        <span>{formatDate(post.date, locale)}</span>
         <Link href={`/bisonmediaclub/articles/${post.category}`}>{tr.categories[post.category]}</Link>
         {post.author && <span>{post.author}</span>}
       </div>
