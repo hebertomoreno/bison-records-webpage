@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
-  const host = request.headers.get("host") ?? "";
+// nikolasmurdock.localhost is the local-dev alias (see `portless alias` in CLAUDE.md).
+const NIKOLAS_HOSTS = ["nikolasmurdock.com", "www.nikolasmurdock.com", "nikolasmurdock.localhost"];
 
-  if (host === "nikolasmurdock.com" || host === "www.nikolasmurdock.com") {
+export function middleware(request: NextRequest) {
+  // Behind a proxy (portless, Vercel) the original hostname arrives in x-forwarded-host.
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(":")[0];
+
+  if (NIKOLAS_HOSTS.includes(host)) {
     const url = request.nextUrl.clone();
     const { pathname } = url;
 

@@ -1,44 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-
-function FileDropzone({ dest, accept, hint, onUploaded }: {
-  dest: string;
-  accept: string;
-  hint: string;
-  onUploaded: (path: string) => void;
-}) {
-  const [dragging, setDragging] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  async function upload(file: File) {
-    setStatus("Uploading…");
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("dest", dest);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    setStatus(`Saved: ${data.path}`);
-    onUploaded(data.path);
-  }
-
-  return (
-    <div
-      className={`adm-dropzone${dragging ? " adm-dropzone--drag" : ""}`}
-      style={{ marginTop: 4 }}
-      onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); }}
-      onClick={() => inputRef.current?.click()}
-    >
-      <div className="adm-dropzone__label">{status ?? "Drop file here or click to browse"}</div>
-      <div className="adm-dropzone__hint">{hint}</div>
-      <input ref={inputRef} type="file" accept={accept} style={{ display: "none" }}
-        onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); }} />
-    </div>
-  );
-}
+import { useEffect, useState } from "react";
+import FileDropzone from "../_components/FileDropzone";
 
 interface Video {
   id: string;
@@ -46,7 +9,8 @@ interface Video {
   author: string;
   description: string;
   type: "local" | "youtube";
-  file?: string;
+  fileWebmUrl?: string;
+  fileMp4Url?: string;
   preview?: string;
   youtubeId?: string;
   hidden?: boolean;
@@ -58,7 +22,8 @@ const EMPTY: Video = {
   author: "",
   description: "",
   type: "youtube",
-  file: "",
+  fileWebmUrl: "",
+  fileMp4Url: "",
   preview: "",
   youtubeId: "",
 };
@@ -164,22 +129,28 @@ export default function AdminVideos() {
           ) : (
             <>
               <div className="adm-field">
-                <label>File path (no extension)</label>
-                <input value={editing.file ?? ""} onChange={(e) => set("file", e.target.value)} placeholder="/media/video/my-video" />
+                <label>WebM URL</label>
+                <input value={editing.fileWebmUrl ?? ""} onChange={(e) => set("fileWebmUrl", e.target.value)} placeholder="https://…blob.vercel-storage.com/video/my-video.webm" />
                 <FileDropzone
                   dest="video"
-                  accept="video/*"
-                  hint="MP4, WebM, MOV, MKV"
-                  onUploaded={(path) => {
-                    // Strip extension so the player can append .mp4 / .webm itself
-                    const withoutExt = path.replace(/\.[^/.]+$/, "");
-                    set("file", withoutExt);
-                  }}
+                  accept="video/webm"
+                  hint="WebM (VP9) — see CLAUDE.md for the ffmpeg export command"
+                  onUploaded={(path) => set("fileWebmUrl", path)}
                 />
               </div>
               <div className="adm-field">
-                <label>Preview GIF path</label>
-                <input value={editing.preview ?? ""} onChange={(e) => set("preview", e.target.value)} placeholder="/media/video/my-video-preview.gif" />
+                <label>MP4 URL</label>
+                <input value={editing.fileMp4Url ?? ""} onChange={(e) => set("fileMp4Url", e.target.value)} placeholder="https://…blob.vercel-storage.com/video/my-video-opt.mp4" />
+                <FileDropzone
+                  dest="video"
+                  accept="video/mp4"
+                  hint="MP4 (H.264) — see CLAUDE.md for the ffmpeg export command"
+                  onUploaded={(path) => set("fileMp4Url", path)}
+                />
+              </div>
+              <div className="adm-field">
+                <label>Preview GIF URL</label>
+                <input value={editing.preview ?? ""} onChange={(e) => set("preview", e.target.value)} placeholder="https://…blob.vercel-storage.com/video/my-video-preview.gif" />
                 <FileDropzone
                   dest="video"
                   accept="image/gif"
@@ -205,7 +176,7 @@ export default function AdminVideos() {
             <div key={v.id} className="adm-list-item">
               <div>
                 <div className="adm-list-item__title">{v.title}</div>
-                <div className="adm-list-item__meta">{v.author} · {v.type}{v.youtubeId ? ` · ${v.youtubeId}` : ""}{v.file ? ` · ${v.file}` : ""}</div>
+                <div className="adm-list-item__meta">{v.author} · {v.type}{v.youtubeId ? ` · ${v.youtubeId}` : ""}{v.fileWebmUrl || v.fileMp4Url ? " · uploaded" : ""}</div>
               </div>
               <div className="adm-list-item__actions">
                 <button className={`adm-btn ${v.hidden ? "adm-btn--danger" : "adm-btn--ghost"}`} onClick={() => toggleHidden(v)}>

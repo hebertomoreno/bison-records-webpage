@@ -4,13 +4,13 @@ import { headers } from "next/headers";
 const BISON_URL = "https://bisonrecords.co";
 const NIKOLAS_URL = "https://nikolasmurdock.com";
 
-const bisonRoutes = ["/", "/artists", "/sounds", "/videos", "/blog", "/events", "/press", "/contact"];
+const bisonRoutes = ["/", "/artists", "/sounds", "/videos", "/blog", "/bisonmediaclub", "/bisonmediaclub/articles", "/bisonmediaclub/articles/movies-tv", "/bisonmediaclub/articles/games", "/bisonmediaclub/articles/books", "/bisonmediaclub/articles/other", "/events", "/press", "/contact"];
 const nikolasRoutes = ["/"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const headersList = await headers();
   const host = headersList.get("host") ?? "";
-  const isNikolas = host === "nikolasmurdock.com" || host === "www.nikolasmurdock.com";
+  const isNikolas = ["nikolasmurdock.com", "www.nikolasmurdock.com", "nikolasmurdock.localhost"].includes(host);
 
   if (isNikolas) {
     return nikolasRoutes.map((route) => ({

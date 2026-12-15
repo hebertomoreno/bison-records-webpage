@@ -1,17 +1,20 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getPost, getAllPosts } from "../../../../lib/blog";
 import "../../../../styles/blog.css";
 import { getLocale } from "../../../../lib/locale";
 import { t } from "../../../../lib/translations";
 
 export async function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const posts = await getAllPosts();
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const locale = await getLocale();
   const post = await getPost(slug, locale);
+  if (!post) notFound();
   const tr = t(locale);
 
   return (

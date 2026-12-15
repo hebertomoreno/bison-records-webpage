@@ -1,0 +1,1 @@
+ALTER TABLE "blog_posts" ADD COLUMN "sections" text[] DEFAULT ARRAY['blog']::text[] NOT NULL;
