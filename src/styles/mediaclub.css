@@ -12,10 +12,10 @@
 .mc-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 2rem 2rem 0;
+  padding: 1rem 2rem;
 }
 
 .mc-header__brand {
@@ -31,6 +31,7 @@
 
 .mc-header__nav {
   display: flex;
+  align-items: center;
   gap: 2rem;
 }
 
@@ -338,7 +339,7 @@
 }
 
 @media (max-width: 600px) {
-  .mc-header { padding: 1.5rem 1rem 0; }
+  .mc-header { padding: 0.75rem 1rem; }
   .mc-hero { padding: 5rem 1rem 4rem; }
   .mc-section, .mc-footer { padding-left: 1rem; padding-right: 1rem; }
 }

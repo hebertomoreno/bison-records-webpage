@@ -21,7 +21,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     <div className="blog-post">
       <Link href="/blog" className="blog-post__back">{tr.blog.back}</Link>
       <div className="blog-post__meta">
-        <span>{new Date(post.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
+        <span>{new Date(post.date).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" })}</span>
         {post.author && <span>{post.author}</span>}
       </div>
       <h1 className="blog-post__title">{post.title}</h1>

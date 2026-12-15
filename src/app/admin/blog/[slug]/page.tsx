@@ -118,7 +118,7 @@ export default function BlogEditor() {
         </div>
 
         <div className="adm-field">
-          <label>Cover image</label>
+          <label>{isTranslation ? "Cover image (this language only; leave empty to use the English cover)" : "Cover image (used for every language unless a translation sets its own)"}</label>
           <input value={form.image} onChange={(e) => set("image", e.target.value)} placeholder="Image URL (or upload below)" />
           <FileDropzone dest="images/blog" accept="image/*" hint="Shown on social share cards. 1200×630 works best." onUploaded={(path) => set("image", path)} />
         </div>

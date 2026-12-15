@@ -70,7 +70,9 @@ const strings = {
 };
 
 export function formatDate(date: string, locale: Locale) {
+  // Post dates are date-only ("2026-12-15"), which JS reads as UTC midnight; format in UTC so they don't shift a day.
   return new Date(date).toLocaleDateString(locale === "es" ? "es-MX" : "en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",
