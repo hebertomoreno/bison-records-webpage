@@ -89,9 +89,6 @@ export default async function MediaClubLanding() {
       <section id="about" className="mc-section mc-about">
         <h2 className="mc-section__title">{tr.aboutTitle}</h2>
         <p>{tr.about1}</p>
-        <p>
-          {tr.about2Pre} <a href="mailto:bear@bisonrecords.co">{tr.about2Link}</a>.
-        </p>
       </section>
     </>
   );

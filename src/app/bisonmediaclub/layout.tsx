@@ -27,7 +27,9 @@ export default async function MediaClubLayout({ children }: { children: React.Re
           <nav className="mc-header__nav">
             <Link href="/bisonmediaclub">{tr.home}</Link>
             <Link href="/bisonmediaclub/articles">{tr.articles}</Link>
-            <Link href="/bisonmediaclub#about">{tr.about}</Link>
+            {/* Plain <a>: next/link skips the scroll when the URL already ends in #about; the browser doesn't. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/bisonmediaclub#about">{tr.about}</a>
             <LanguageSwitcher locale={locale} />
           </nav>
         </header>

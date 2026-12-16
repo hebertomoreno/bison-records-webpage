@@ -253,3 +253,32 @@
     font-size: 21px;
   }
 }
+
+.author-bio {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+  font-family: var(--font-cormorant);
+  font-size: 18px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--foreground) 75%, transparent);
+}
+
+.author-bio__photo {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.author-bio__name {
+  font-size: 22px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--foreground);
+}

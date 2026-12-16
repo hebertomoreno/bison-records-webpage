@@ -9,10 +9,15 @@ export default function LanguageSwitcher({ locale = "en" }: { locale?: "en" | "e
   function handleSwitch(locale: "en" | "es") {
     if (locale === current) return;
     document.cookie = `locale=${locale}; path=/; max-age=31536000`;
-    // Drop ?lang= from a shared link, or it would switch the language right back.
+    // Drop ?lang= from a shared link, or it would switch the language right back. Otherwise reload:
+    // assigning the same URL with a #hash (e.g. #about) only scrolls, it doesn't reload.
     const url = new URL(window.location.href);
-    url.searchParams.delete("lang");
-    window.location.assign(url);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      window.location.assign(url);
+    } else {
+      window.location.reload();
+    }
   }
 
   return (

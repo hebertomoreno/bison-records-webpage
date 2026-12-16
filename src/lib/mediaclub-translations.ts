@@ -29,9 +29,7 @@ const strings = {
     backToAll: "← All articles",
     aboutTitle: "About the club",
     about1:
-      "Bison Media Club is where the people behind Bison Records write about the movies, shows and other things they can't stop thinking about — new releases, old favorites and the odd rewatch. No scores, no hot takes for their own sake: just honest notes on what it did to us.",
-    about2Pre: "Have something you think we should watch, read or hear?",
-    about2Link: "Tell us",
+      "Bison Media Club is where the people behind Bison Records write about the movies, shows and other things.",
     description: "Reviews and notes on movies and more from the people behind Bison Records.",
   },
   es: {
@@ -57,14 +55,13 @@ const strings = {
       books: "Libros",
       other: "Otras cosas",
     },
-    posted: (date: string, author?: string) => `Publicado el ${date}${author ? ` por ${author}` : ""}`,
+    posted: (date: string, author?: string) =>
+      `Publicado el ${date}${author ? ` por ${author}` : ""}`,
     readOne: "Leer el artículo →",
     backToAll: "← Todos los artículos",
     aboutTitle: "Acerca del club",
     about1:
-      "Bison Media Club es donde las personas detrás de Bison Records escriben sobre las películas, series y otras cosas en las que no dejan de pensar: estrenos, favoritas de siempre y alguna que otra revisión. Sin calificaciones ni opiniones polémicas porque sí: solo notas honestas sobre lo que nos hizo sentir.",
-    about2Pre: "¿Hay algo que crees que deberíamos ver, leer o escuchar?",
-    about2Link: "Cuéntanos",
+      "Bison Media Club es donde las personas detrás de Bison Records escriben sobre las películas, series y otras cosas.",
     description: "Reseñas y notas sobre cine y más de las personas detrás de Bison Records.",
   },
 };

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getPost } from "../../../lib/blog";
 import { getLocale } from "../../../lib/locale";
 import { formatDate, mc } from "../../../lib/mediaclub-translations";
+import { sidenotes } from "../../../lib/sidenotes";
+import AuthorBio from "../../../components/AuthorBio";
 import "../../../styles/blog.css";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +55,8 @@ export default async function MediaClubPostPage({ params }: { params: Promise<{ 
         {post.author && <span>{post.author}</span>}
       </div>
       <h1 className="blog-post__title">{post.title}</h1>
-      <div className="blog-post__body" dangerouslySetInnerHTML={{ __html: post.content }} />
+      <div className="blog-post__body" dangerouslySetInnerHTML={{ __html: sidenotes(post.content) }} />
+      <AuthorBio author={post.author} locale={locale} />
     </div>
   );
 }
