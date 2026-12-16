@@ -4,6 +4,7 @@ import { getPost, getAllPosts } from "../../../../lib/blog";
 import "../../../../styles/blog.css";
 import { getLocale } from "../../../../lib/locale";
 import { t } from "../../../../lib/translations";
+import AuthorBio from "../../../../components/AuthorBio";
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -29,6 +30,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         className="blog-post__body"
         dangerouslySetInnerHTML={{ __html: post.content }}
       />
+      <AuthorBio author={post.author} locale={locale} />
     </div>
   );
 }

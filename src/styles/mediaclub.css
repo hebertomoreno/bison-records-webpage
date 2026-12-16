@@ -349,3 +349,24 @@
 .mc-root .blog-post__meta a { color: var(--mc-accent); text-decoration: none; }
 .mc-root .blog-post__body a { color: var(--mc-accent); }
 .mc-root .blog-entry__title { color: var(--foreground); }
+
+/* Footnotes as sidenotes: in the right margin, level with their reference, when there's room for it.
+   Narrower screens keep the regular footnotes list at the end (sidenotes.ts leaves it in place). */
+.mc-root .blog-post__body .sidenote { display: none; }
+
+@media (min-width: 1500px) {
+  .mc-root .blog-post__body .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 260px;
+    margin: 0.4rem -300px 1rem 0;
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  }
+  .mc-root .blog-post__body .sidenote__num { color: #28d03b; margin-right: 0.25rem; }
+  .mc-root .blog-post__body .footnotes { display: none; }
+}
